@@ -4,42 +4,66 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi Tienda Online</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { font-family: sans-serif; display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; padding: 20px; background-color: #f4f4f4; }
-        .producto { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 200px; text-align: center; }
-        img { max-width: 100%; border-radius: 5px; height: 150px; object-fit: cover; }
-        button { background-color: #25d366; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 10px; }
-        button:hover { background-color: #128c7e; }
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar { background-color: #000; }
+        .card { border: none; transition: transform 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .card:hover { transform: translateY(-10px); }
+        .btn-whatsapp { background-color: #25d366; color: white; font-weight: bold; }
+        .btn-whatsapp:hover { background-color: #128c7e; color: white; }
+        .price { font-size: 1.5rem; color: #000; font-weight: bold; }
     </style>
 </head>
 <body>
 
-    {% for p in productos %}
-    <div class="producto">
-        <img src="{{ p.imagen_url }}" alt="{{ p.nombre }}">
-        <h3>{{ p.nombre }}</h3>
-        <p>Precio: ${{ p.precio }}</p>
-        <p>Stock disponible: <strong>{{ p.stock }}</strong></p>
-        
-        <button onclick="realizarPedido('{{ p.id }}', '{{ p.nombre }}', '{{ p.precio }}')">
-            Pedir por WhatsApp
-        </button>
+<nav class="navbar navbar-dark mb-5">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#">👟 SHOE STORE</a>
     </div>
-    {% endfor %}
+</nav>
 
-    <script>
-        function realizarPedido(id, nombre, precio) {
-            // Llamamos a la ruta de Python para descontar stock
-            fetch(`/vender/${id}`).then(() => {
-                const miTelefono = "56975860336"; // REEMPLAZA CON TU CELULAR
-                const mensaje = `Hola! Quiero el producto: ${nombre} ($${precio}).`;
-                const url = `https://wa.me/${miTelefono}?text=${encodeURIComponent(mensaje)}`;
-                window.open(url, '_blank');
-                
-                // Recargamos para ver el stock actualizado
-                setTimeout(() => { location.reload(); }, 1000);
-            });
-        }
-    </script>
+<div class="container">
+    <h2 class="text-center mb-4 fw-bold">Nuestro Catálogo</h2>
+    
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for producto in productos %}
+        <div class="col">
+            <div class="card h-100 p-3">
+                <img src="{{ producto.imagen_url }}" class="card-img-top rounded" alt="{{ producto.nombre }}">
+                <div class="card-body text-center">
+                    <h5 class="card-title fw-bold text-uppercase">{{ producto.nombre }}</h5>
+                    <p class="price">${{ producto.precio }}</p>
+                    <p class="text-muted small">Stock: {{ producto.stock }} unidades</p>
+                    
+                    {% if producto.stock > 0 %}
+                    <button onclick="realizarPedido('{{ producto.nombre }}', '{{ producto.precio }}', '{{ producto.id }}')" 
+                            class="btn btn-whatsapp w-100">
+                        Comprar por WhatsApp
+                    </button>
+                    {% else %}
+                    <button class="btn btn-secondary w-100" disabled>Sin Stock</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    function realizarPedido(nombre, precio, id) {
+        const telefono = "56975860336"; // <-- CAMBIA ESTO POR TU NÚMERO
+        const mensaje = `¡Hola! 👋 Me interesa comprar: *${nombre}*\n💰 Precio: *$${precio}*\n¿Sigue disponible?`;
+        const url = `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
+        
+        // Redirigir a WhatsApp
+        window.open(url, '_blank');
+        
+        // Opcional: Avisar al servidor para bajar el stock
+        fetch(`/vender/${id}`);
+    }
+</script>
+
 </body>
 </html>
