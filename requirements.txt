@@ -1,0 +1,3 @@
+flask
+postgrest
+gunicorn

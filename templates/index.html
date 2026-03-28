@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Tienda Online</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; padding: 20px; background-color: #f4f4f4; }
+        .producto { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 200px; text-align: center; }
+        img { max-width: 100%; border-radius: 5px; height: 150px; object-fit: cover; }
+        button { background-color: #25d366; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 10px; }
+        button:hover { background-color: #128c7e; }
+    </style>
+</head>
+<body>
+
+    {% for p in productos %}
+    <div class="producto">
+        <img src="{{ p.imagen_url }}" alt="{{ p.nombre }}">
+        <h3>{{ p.nombre }}</h3>
+        <p>Precio: ${{ p.precio }}</p>
+        <p>Stock disponible: <strong>{{ p.stock }}</strong></p>
+        
+        <button onclick="realizarPedido('{{ p.id }}', '{{ p.nombre }}', '{{ p.precio }}')">
+            Pedir por WhatsApp
+        </button>
+    </div>
+    {% endfor %}
+
+    <script>
+        function realizarPedido(id, nombre, precio) {
+            // Llamamos a la ruta de Python para descontar stock
+            fetch(`/vender/${id}`).then(() => {
+                const miTelefono = "56975860336"; // REEMPLAZA CON TU CELULAR
+                const mensaje = `Hola! Quiero el producto: ${nombre} ($${precio}).`;
+                const url = `https://wa.me/${miTelefono}?text=${encodeURIComponent(mensaje)}`;
+                window.open(url, '_blank');
+                
+                // Recargamos para ver el stock actualizado
+                setTimeout(() => { location.reload(); }, 1000);
+            });
+        }
+    </script>
+</body>
+</html>
